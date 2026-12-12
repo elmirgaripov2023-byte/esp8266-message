@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP8266 Messages</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  padding: 40px 15px;
+}
+.card {
+  max-width: 400px;
+  margin: auto;
+  padding: 25px;
+  background: #202d40;
+  border-radius: 18px;
+}
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px;
+  border-radius: 8px;
+  border: none;
+  font-size: 17px;
+}
+button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 15px;
+  background: #3478f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 17px;
+  cursor: pointer;
+}
+#status { margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="card">
+<h1>ESP8266 MESSAGE</h1>
+<p>Отправь сообщение на LCD 1602</p>
+
+<input id="message" maxlength="32"
+placeholder="Напиши сообщение...">
+
+<button onclick="sendMessage()">ОТПРАВИТЬ</button>
+
+<div id="status">Ожидание...</div>
+</div>
+
+<script>
+const DATABASE =
+"https://espp-f891e-default-rtdb.firebaseio.com/messages.json";
+
+async function sendMessage() {
+  const text = document.getElementById("message").value.trim();
+  const status = document.getElementById("status");
+
+  if (!text) {
+    status.innerText = "Напиши сообщение!";
+    return;
+  }
+
+  try {
+    const response = await fetch(DATABASE, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        text: text,
+        timestamp: Date.now()
+      })
+    });
+
+    if (!response.ok) throw new Error("Ошибка отправки");
+
+    status.innerText = "Сообщение отправлено!";
+  } catch (error) {
+    status.innerText = "Ошибка соединения!";
+  }
+}
+</script>
+</body>
+</html>
